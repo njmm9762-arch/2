@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline Knowledge Hub</title>
+<style>
+/* ===== CSS كامل ===== */
+*{box-sizing:border-box;font-family:Tahoma,sans-serif;margin:0;padding:0;}
+body{background:#0b0f1a;color:#fff;overflow-x:hidden;line-height:1.6;}
+header{background:#1e1e2f;padding:20px;text-align:center;border-bottom:3px solid #00eaff;}
+header h1{color:#00eaff;font-size:28px;margin-bottom:5px;}
+header p{color:#fff;font-size:16px;}
+section{max-width:1000px;margin:20px auto;padding:20px;background:#141c33;border-radius:12px;box-shadow:0 0 20px rgba(0,0,0,0.5);}
+h2{color:#00eaff;margin-bottom:15px;}
+ul{list-style-type:none;}
+li{margin-bottom:10px;}
+a{color:#ff7a00;text-decoration:none;}
+a:hover{text-decoration:underline;}
+input[type="text"]{width:100%;padding:10px;margin-bottom:15px;border-radius:6px;border:none;}
+.comment-box{margin-top:20px;}
+.comment-box input{width:80%;display:inline-block;padding:10px;border-radius:6px;border:none;}
+.comment-box button{width:18%;padding:10px;background:#00eaff;color:#000;border:none;border-radius:6px;cursor:pointer;}
+.comment-list{margin-top:10px;}
+.comment{background:#0e1530;padding:10px;margin-bottom:8px;border-radius:6px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Offline Knowledge Hub</h1>
+  <p>All resources and links are in English. Works fully offline.</p>
+</header>
+
+<section>
+  <h2>Important Resources</h2>
+  <input type="text" id="searchInput" placeholder="Search topics...">
+  <ul id="resourceList">
+    <li><a href="https://www.w3schools.com" target="_blank">W3Schools - Web Development Tutorials</a></li>
+    <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">MDN Web Docs - JavaScript</a></li>
+    <li><a href="https://www.freecodecamp.org" target="_blank">FreeCodeCamp - Programming Learning</a></li>
+    <li><a href="https://stackoverflow.com" target="_blank">Stack Overflow - Programming Q&A</a></li>
+    <li><a href="https://www.geeksforgeeks.org" target="_blank">GeeksforGeeks - Computer Science</a></li>
+    <li><a href="https://www.python.org/doc/" target="_blank">Python Official Documentation</a></li>
+    <li><a href="https://www.rust-lang.org/learn" target="_blank">Rust Learning Resources</a></li>
+    <li><a href="https://www.codecademy.com" target="_blank">Codecademy Courses</a></li>
+    <li><a href="https://www.khanacademy.org/computing" target="_blank">Khan Academy - Computing</a></li>
+    <li><a href="https://www.udemy.com/courses/development/" target="_blank">Udemy Development Courses</a></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notes & Comments</h2>
+  <div class="comment-box">
+    <input type="text" id="commentInput" placeholder="Add a comment...">
+    <button onclick="addComment()">Add</button>
+  </div>
+  <div id="commentList" class="comment-list"></div>
+</section>
+
+<script>
+/* ===== JS كامل ===== */
+const resources = Array.from(document.querySelectorAll('#resourceList li'));
+const searchInput = document.getElementById('searchInput');
+
+searchInput.addEventListener('input', ()=>{
+  const term = searchInput.value.toLowerCase();
+  resources.forEach(li=>{
+    if(li.textContent.toLowerCase().includes(term)){
+      li.style.display = '';
+    } else li.style.display = 'none';
+  });
+});
+
+// Comments
+function getComments(){return JSON.parse(localStorage.getItem('offline_comments')||'[]');}
+function saveComments(c){localStorage.setItem('offline_comments',JSON.stringify(c));}
+
+function renderComments(){
+  const list = document.getElementById('commentList');
+  const comments = getComments();
+  list.innerHTML = '';
+  comments.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'comment';
+    div.textContent = c.text;
+    list.appendChild(div);
+  });
+}
+
+function addComment(){
+  const input = document.getElementById('commentInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const comments = getComments();
+  comments.push({text});
+  saveComments(comments);
+  input.value = '';
+  renderComments();
+}
+
+renderComments();
+</script>
+
+</body>
+</html>
